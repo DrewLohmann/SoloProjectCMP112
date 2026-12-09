@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using UnityEngine;
+using UnityEngine.InputSystem.Processors;
 
 public enum SpellEffects
 {
@@ -16,28 +18,68 @@ public enum Triggers
     enemyHit,
     enemyKilled
 }
+public enum TriggerEffects
+{ 
+    revivePlayer,
+    deleteEnemy
+}
+public enum targettingType
+{ 
+    nearestEnemy,
+    furthestEnemy,
+    mouse
+}
 
+[Serializable] public class MagicData
+{
+    public int timeToLive;
+    public bool keyHold;
+    public KeyCode keyToHold;
+    public List<SpellEffects> spellEffects;
+    public List<Triggers> triggers;
+    public List<TriggerEffects> triggerEffects;
+    public List<bool> specificTrigger;
+    public List<int[]> specificTriggerAccepted;
+    public Sprite idleSprite;
+
+    public bool colliderIsTrigger;
+
+    public Sprite projectileHitSprite;
+    public int projectileDamage;
+    public bool projectileDieOnHit;
+    public bool projectilePiercing;
+    public int projectilePierceCount;
+    public bool projectileConstantTarget;
+    public targettingType projectileTargetType;
+    public float projectileMoveSpeed;
+
+    public bool constantTargetBeam;
+    public targettingType beamTargetType;
+    public int beamDamage;
+
+    public int regenHealAmount;
+    public bool regenHealConstant;
+    public float regenCooldownTime;
+
+};
 
 public class PlayerInventoryScript : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    class MagicData
+    [Serializable] public class PlayerStats
     {
-        int damage;
-        int timeAlive;
-        KeyCode keyToPress;
-        List<SpellEffects> spellEffects;
-        List<Triggers> triggers;
-        Sprite idleSprite;
-    };
+        public int currentHealth = 20;
+        public int maxHealth = 20;
+    }
+    
     class InventoryData
     {
-        int itemID = -1;
-        void setData(int itemIdIn)
+        public int itemID = -1;
+        public int stack = -1;
+        public void setData(int itemIdIn)
         {
             itemID = itemIdIn;
         }
-        Sprite getSprite()
+        public Sprite getSprite()
         {
             Sprite validSprite = null;
 
@@ -47,25 +89,52 @@ public class PlayerInventoryScript : MonoBehaviour
 
     List<InventoryData> Inventory;
     List<MagicData> Spells;
-
-    void addItem(int pointInList, InventoryData data)
+    public PlayerStats playerStats; 
+    private void Awake()
     {
-        Inventory[pointInList] = data;
+        Inventory = new List<InventoryData>();
+        Spells = new List<MagicData>();
+        playerStats = new PlayerStats();
+        for (int i = 0; i < 32; i++)
+        {
+            Inventory.Add(new InventoryData());
+        }
     }
 
-    InventoryData getItem(int pointInList)
+    public int getItem(int pointInList)
     { 
-        return Inventory[pointInList];
+        return Inventory[pointInList].itemID;
     }
-
-    void removeItem(int pointInList)
+    public void removeItem(int pointInList)
     {
-        InventoryData emptyData = new InventoryData{ };
+        InventoryData emptyData = new InventoryData();
         Inventory[pointInList] = emptyData;
     }
-
-    void modifyItem(int pointInList, InventoryData data)
+    public void writeItem(int pointInList, int itemId,int stackSize)
     {
-        Inventory[pointInList] = data;
+        Inventory[pointInList].itemID = itemId;
+        Inventory[pointInList].stack = stackSize;
+    }
+
+    public void removeSpell(int pointInList)
+    {
+        Spells.RemoveAt(pointInList);
+    }
+    public void addSpell(MagicData data)
+    { 
+        Spells.Add(data);
+    }
+    public MagicData getSpell(int pointInList)
+    { 
+        return Spells[pointInList];
+    }
+
+    public void takeDamage(int damage)
+    {
+        playerStats.currentHealth -= damage;
+    }
+    public void playerHeal(int heal)
+    {
+        playerStats.currentHealth += heal;
     }
 }
