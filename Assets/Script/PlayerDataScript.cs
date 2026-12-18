@@ -27,19 +27,25 @@ public enum targettingType
 { 
     nearestEnemy,
     furthestEnemy,
-    mouse
+    mouse,
+    enemyHit
 }
 
 [Serializable] public class MagicData
 {
     public int timeToLive;
+    
     public bool keyHold;
-    public KeyCode keyToHold;
+    public String keyToHold;
+    
     public List<SpellEffects> spellEffects;
     public List<Triggers> triggers;
     public List<TriggerEffects> triggerEffects;
     public List<bool> specificTrigger;
     public List<int[]> specificTriggerAccepted;
+    public List<bool> triggerStaysWhenTriggered;
+    public List<targettingType> triggerTargettingEnemy;
+    
     public Sprite idleSprite;
 
     public bool colliderIsTrigger;
@@ -52,6 +58,7 @@ public enum targettingType
     public bool projectileConstantTarget;
     public targettingType projectileTargetType;
     public float projectileMoveSpeed;
+    public bool projectileStopAtTarget;
 
     public bool constantTargetBeam;
     public targettingType beamTargetType;
@@ -63,12 +70,13 @@ public enum targettingType
 
 };
 
-public class PlayerInventoryScript : MonoBehaviour
+public class PlayerDataScript : MonoBehaviour
 {
     [Serializable] public class PlayerStats
     {
         public int currentHealth = 20;
         public int maxHealth = 20;
+        public float moveSpeed = 0.25f;
     }
     
     class InventoryData
@@ -87,14 +95,13 @@ public class PlayerInventoryScript : MonoBehaviour
         }
     };
 
-    List<InventoryData> Inventory;
-    List<MagicData> Spells;
+    private List<InventoryData> Inventory;
+    private List<MagicData> Spells;
     public PlayerStats playerStats; 
     private void Awake()
     {
         Inventory = new List<InventoryData>();
         Spells = new List<MagicData>();
-        playerStats = new PlayerStats();
         for (int i = 0; i < 32; i++)
         {
             Inventory.Add(new InventoryData());
@@ -137,4 +144,21 @@ public class PlayerInventoryScript : MonoBehaviour
     {
         playerStats.currentHealth += heal;
     }
+    public void setHealth(int health)
+    { 
+        playerStats.currentHealth = health;
+    }
+    public int getCurrentHealth()
+    {
+        return playerStats.currentHealth;
+    }
+    public int getMaxHealth()
+    {
+        return playerStats.maxHealth;
+    }
+    public float getMoveSpeed()
+    { 
+        return playerStats.moveSpeed;    
+    }
+
 }
