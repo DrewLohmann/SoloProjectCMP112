@@ -20,7 +20,7 @@ public class PlayerActiveScript : MonoBehaviour
             {
                 spellMaking = playerData.getSpell(0);
                 spellMaking.keyToHold = "Fire1";
-                Instantiate(magicObject, transform.position, Quaternion.identity);//.GetComponent<MagicObjectScript>().setData(spellMaking);
+                Instantiate(magicObject, transform.position, Quaternion.identity);
             }
         }
         else

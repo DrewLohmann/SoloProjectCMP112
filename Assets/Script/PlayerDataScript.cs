@@ -16,7 +16,8 @@ public enum Triggers
     playerHit,
     playerKilled,
     enemyHit,
-    enemyKilled
+    enemyKilled,
+    keyPressed
 }
 public enum TriggerEffects
 { 
@@ -30,7 +31,10 @@ public enum targettingType
     mouse,
     enemyHit
 }
-
+[Serializable] public class specificTriggerClass
+{ 
+    public List<int> list;
+}
 [Serializable] public class MagicData
 {
     public int timeToLive;
@@ -41,10 +45,11 @@ public enum targettingType
     public List<SpellEffects> spellEffects;
     public List<Triggers> triggers;
     public List<TriggerEffects> triggerEffects;
-    public List<bool> specificTrigger;
-    public List<int[]> specificTriggerAccepted;
+    public List<specificTriggerClass> specificTriggerAccepted;
     public List<bool> triggerStaysWhenTriggered;
     public List<targettingType> triggerTargettingEnemy;
+    public List<bool> dieOnTrigger;
+    public String triggerKeyToPress;
     
     public Sprite idleSprite;
 
@@ -78,7 +83,9 @@ public class PlayerDataScript : MonoBehaviour
         public int maxHealth = 20;
         public float moveSpeed = 0.25f;
     }
-    
+
+    public List<GameObject> enemysInScene;
+
     class InventoryData
     {
         public int itemID = -1;
@@ -102,12 +109,20 @@ public class PlayerDataScript : MonoBehaviour
     {
         Inventory = new List<InventoryData>();
         Spells = new List<MagicData>();
+        enemysInScene = new List<GameObject>();
         for (int i = 0; i < 32; i++)
         {
             Inventory.Add(new InventoryData());
         }
     }
-
+    public void addEnemy(GameObject enemy)
+    { 
+        enemysInScene.Add(enemy);
+    }
+    public List<GameObject> getEnemys()
+    {
+        return enemysInScene;
+    }
     public int getItem(int pointInList)
     { 
         return Inventory[pointInList].itemID;

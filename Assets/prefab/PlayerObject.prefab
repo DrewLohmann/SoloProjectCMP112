@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 1010432888838361865}
   - component: {fileID: 2798777302674524902}
   - component: {fileID: 8343042314998720739}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: PlayerObject
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -148,6 +148,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerActiveScript
   dying: 0
   magicObject: {fileID: 8175026248783563939, guid: efb8bd479859cd64a9265b3ae4f8268d, type: 3}
+  spellMaking:
+    timeToLive: 0
+    keyHold: 0
+    keyToHold: 
+    spellEffects: 
+    triggers: 
+    triggerEffects: 
+    specificTrigger: 
+    triggerStaysWhenTriggered: 
+    triggerTargettingEnemy: 
+    idleSprite: {fileID: 0}
+    colliderIsTrigger: 0
+    projectileHitSprite: {fileID: 0}
+    projectileDamage: 0
+    projectileDieOnHit: 0
+    projectilePiercing: 0
+    projectilePierceCount: 0
+    projectileConstantTarget: 0
+    projectileTargetType: 0
+    projectileMoveSpeed: 0
+    projectileStopAtTarget: 0
+    constantTargetBeam: 0
+    beamTargetType: 0
+    beamDamage: 0
+    regenHealAmount: 0
+    regenHealConstant: 0
+    regenCooldownTime: 0
 --- !u!114 &8343042314998720739
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -163,4 +190,4 @@ MonoBehaviour:
   playerStats:
     currentHealth: 50
     maxHealth: 50
-    moveSpeed: 0.01
+    moveSpeed: 0.2
