@@ -18,6 +18,7 @@ public class MagicObjectScript : MonoBehaviour
     private PlayerActiveScript activePlayer;
     private float timeCreated;
     private List<GameObject> collidedObjects;
+    private float lastContinuousCostTime = 0;
 
     private bool dying = false;
 
@@ -38,6 +39,11 @@ public class MagicObjectScript : MonoBehaviour
     private bool regenHealed = false;
     private float timeLastHealed;
 
+    private bool followTargetFound = false;
+    private GameObject followTarget;
+
+    private GameObject setTarget;
+
     private void Awake()
     { 
         timeCreated = Time.time;
@@ -51,10 +57,25 @@ public class MagicObjectScript : MonoBehaviour
 
         setData(activePlayer.spellMaking);
 
+        if (!myData.collisionNeeded)
+        {
+            collider.enabled = false;
+        }
+
         triggeredTriggers = new List<bool>();
         for (int i = 0; i < myData.triggers.Count; i++)
         {
             triggeredTriggers.Add(false);
+        }
+
+        for (int currentEffect = 0; currentEffect < myData.awakeEffects.Count; currentEffect++)
+        {
+            switch (myData.awakeEffects[currentEffect])
+            { 
+                case AwakeEffects.determineEnemyTarget:
+                    setTarget = findTargetObject(myData.awakeEnemyTargetType, myData.awakeEffectUsesSetTarget[currentEffect]);
+                    break;
+            }
         }
     }
     private void setData(MagicData dataIn)
@@ -101,7 +122,7 @@ public class MagicObjectScript : MonoBehaviour
                             if (myData.projectileConstantTarget || !projectileTargetSet)
                             {
                                 projectileTargetSet = true;
-                                projectileTargetPosition = findTarget(myData.projectileTargetType);
+                                projectileTargetPosition = findTarget(myData.projectileTargetType, myData.ProjectileUsesSetTarget);
                                 Vector3 VectorAdded = Vector3.MoveTowards(transform.position, projectileTargetPosition, myData.projectileMoveSpeed);
                                 projectileMovementVector = VectorAdded - transform.position;
                             }
@@ -132,14 +153,17 @@ public class MagicObjectScript : MonoBehaviour
                         {
                             if (myData.constantTargetBeam)
                             {
-                                //make it gradual later
-                                Vector3 axis = new Vector3(0, 0, 1);
-                                transform.Rotate(axis, Vector2.Dot(transform.position, findTarget(myData.projectileTargetType)));
+                                Vector2 direction = findTarget(myData.beamTargetType,myData.beamUsesSetTarget) - transform.position.ConvertTo<Vector2>();
+                                direction.Normalize();
+                                float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+                                transform.rotation = Quaternion.Euler(0, 0, angle);
                             }
                             else if (!beamTargetSet)
                             {
-                                Vector3 axis = new Vector3(0, 0, 1);
-                                transform.Rotate(axis, Vector2.Dot(transform.position, findTarget(myData.projectileTargetType)));                              
+                                Vector2 direction = findTarget(myData.beamTargetType, myData.beamUsesSetTarget) - transform.position.ConvertTo<Vector2>();
+                                direction.Normalize();
+                                float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+                                transform.rotation = Quaternion.Euler(0, 0, angle);
                             }
                         }
                         break;
@@ -161,10 +185,11 @@ public class MagicObjectScript : MonoBehaviour
                                 {
                                     case TriggerEffects.deleteEnemy:
                                         {
-                                            GameObject enemy = findTargetObject(myData.triggerTargettingEnemy[currentTrigger]);
+                                            GameObject enemy = findTargetObject(myData.triggerTargettingEnemy[currentTrigger], myData.triggerUsesSetTarget[currentTrigger]);
                                             if (playerInventory.getEnemys().IndexOf(enemy) != -1)
                                             {
-                                                Destroy(enemy);
+                                               EnemyScript script = enemy.GetComponent<EnemyScript>();
+                                               script.takeDamage(script.myStats.maxHealth);
                                             }
                                         }
                                         break;
@@ -180,6 +205,14 @@ public class MagicObjectScript : MonoBehaviour
                                 }
                             }
                         }
+                        break;
+                    case SpellEffects.follow:
+                        if (!followTargetFound || myData.followTargetContinuous)
+                        {
+                            followTarget = findTargetObject(myData.followTargettingType, myData.followUsesSetTarget);
+                            followTargetFound = true;
+                        }
+                        transform.position = followTarget.transform.position;
                         break;
                 }
             }
@@ -197,6 +230,18 @@ public class MagicObjectScript : MonoBehaviour
                 else if (Vector2.Distance(transform.position,playerObject.transform.position) > 300)
                 {
                     dying = true;
+                }
+                if (myData.continuousCost)
+                {
+                    if (myData.timeBetweenContinousCost + lastContinuousCostTime <= Time.time)
+                    { 
+                        lastContinuousCostTime = Time.time;
+                        playerInventory.spendMana(myData.continuousCostManaCost);
+                        if (playerInventory.getCurrentMana() <= 0)
+                        {
+                            dying = true;
+                        }
+                    }
                 }
                 enemyHit = false;
                 enemyKilled = false;
@@ -221,10 +266,18 @@ public class MagicObjectScript : MonoBehaviour
         }
         return false;
     }
-    private Vector2 findTarget(targettingType targetType)
+    private Vector2 findTarget(targettingType targetType,bool usesSet)
     {
         Vector2 targ = Vector2.zero;
         bool targSet = false;
+        if (usesSet)
+        {
+            if (setTarget == null)
+            {
+                Destroy(gameObject);
+            }
+            return setTarget.transform.position;
+        }
         List<GameObject> gameObjects = playerInventory.getEnemys();
         switch (targetType)
         {
@@ -274,6 +327,14 @@ public class MagicObjectScript : MonoBehaviour
                     targSet = true;
                 }
                 break;
+            case targettingType.player:
+                {
+                    
+                    targ = playerObject.transform.position;
+                    Debug.Log(playerObject);
+                    targSet = true;
+                }
+                break;
         }
         if (targSet == true)
         {
@@ -285,11 +346,19 @@ public class MagicObjectScript : MonoBehaviour
             return Vector2.zero;
         }
     }
-    private GameObject findTargetObject(targettingType targetType)
+    private GameObject findTargetObject(targettingType targetType,bool usesSet)
     {
         GameObject targ = null;
         List<GameObject> gameObjects = playerInventory.getEnemys();
-        if (gameObjects.Count == 0)
+        if (usesSet)
+        {
+            if (setTarget == null)
+            {
+                Destroy(gameObject);
+            }
+            return setTarget;
+        }
+        if (gameObjects.Count == 0 && targetType != targettingType.player)
         {
             Destroy(gameObject);
             return null;
@@ -339,6 +408,11 @@ public class MagicObjectScript : MonoBehaviour
                     }
                 }
                 break;
+            case targettingType.player:
+                {
+                    targ = playerObject;
+                }
+                break;
         }
         return targ;
     }
@@ -361,7 +435,7 @@ public class MagicObjectScript : MonoBehaviour
                                     dying = true;
                                 }
                                 enemyHit = true;
-                                enemyKilled = hitObject.GetComponent<EnemyScript>().takeDamage(myData.projectileDamage) || enemyKilled;
+                                enemyKilled = hitObject.GetComponent<EnemyScript>().takeDamage(myData.projectileDamage,myData.projectileITimeGiven) || enemyKilled;
                             }                       
                         }
                         break;
@@ -370,7 +444,7 @@ public class MagicObjectScript : MonoBehaviour
                             if (playerInventory.getEnemys().IndexOf(hitObject) != -1)
                             {
                                 enemyHit = true;
-                                enemyKilled = hitObject.GetComponent<EnemyScript>().takeDamage(myData.projectileDamage) || enemyKilled;
+                                enemyKilled = hitObject.GetComponent<EnemyScript>().takeDamage(myData.beamDamage,myData.beamITimeGiven) || enemyKilled;
                             }
                         }
                         break;

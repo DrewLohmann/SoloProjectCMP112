@@ -8,7 +8,8 @@ using Random = UnityEngine.Random;
 public enum enemyType
 { 
     zombie,
-    skeleton
+    skeleton,
+    enemyTypeCount
 }
 
 public class EnemyScript : MonoBehaviour
@@ -25,6 +26,7 @@ public class EnemyScript : MonoBehaviour
         public float timeToLoseInterest;
         public float searchSpeed;
         public float runSpeed;
+        public int damage;
 
         public void setUp (enemyType myType)
         {
@@ -32,23 +34,25 @@ public class EnemyScript : MonoBehaviour
             switch (myType)
             {
                 case enemyType.zombie:
-                    maxHealth = 10;
-                    searchRadius = 15;
+                    maxHealth = 25;
+                    searchRadius = 20;
                     numberOfRays = 24;
-                    sightRange = 6;
+                    sightRange = 10;
                     timeToLoseInterest = 3;
-                    searchSpeed = 0.05f;
-                    runSpeed = 0.18f;
+                    searchSpeed = 0.12f;
+                    runSpeed = 0.22f;
+                    damage = 15;
                     break;
                 case enemyType.skeleton:
-                    maxHealth = 10;
-                    searchRadius = 5;
+                    maxHealth = 25;
+                    searchRadius = 25;
                     numberOfRays = 24;
                     range = 5;
                     sightRange = 10;
                     timeToLoseInterest = 1;
-                    searchSpeed = 0.08f;
-                    runSpeed = 0.15f;
+                    searchSpeed = 0.12f;
+                    runSpeed = 0.20f;
+                    damage = 15;
                     break;
             }
             currentHealth = maxHealth;
@@ -61,6 +65,7 @@ public class EnemyScript : MonoBehaviour
 
     public enemyStats myStats;
     private GameObject player;
+    private PlayerDataScript playerDataScript;
     public Transform rayPoint;
     public LayerMask enemyLayerMask;
     private Vector2 myDestination;
@@ -69,18 +74,30 @@ public class EnemyScript : MonoBehaviour
     private bool dying = false;
     private float timeLastSeen;
     private float itime;
+    public Sprite zombieSprite;
+    public Sprite skeletonSprite;
+    private PlayerActiveScript playerActiveScript;
 
     void Start()
     {
         player = GameObject.FindGameObjectWithTag("Player");
-        player.GetComponent<PlayerDataScript>().addEnemy(gameObject);
+        playerActiveScript = player.GetComponent<PlayerActiveScript>();
+        playerDataScript = player.GetComponent<PlayerDataScript>();
+        playerDataScript.addEnemy(gameObject);
+        SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>(); 
         enemyLayerMask = gameObject.layer;
         rb = GetComponent<Rigidbody2D>();
         myDestination = transform.position;
-        //myStats gets made here and set the myType to the type variable in whatever makes enemies;
-        myStats.setUp(enemyType.zombie);
+        myStats.setUp(Camera.main.GetComponent<EnemyWaveManagerScript>().enemyToSpawn);
+        if (myStats.getMyType() == enemyType.zombie)
+        {
+            spriteRenderer.sprite = zombieSprite;
+        }
+        else if (myStats.getMyType() == enemyType.skeleton)
+        {
+            spriteRenderer.sprite = skeletonSprite;
+        }
     }
-
     private void FixedUpdate()
     {
         switch(myStats.getMyType())
@@ -89,20 +106,27 @@ public class EnemyScript : MonoBehaviour
                 zombieBehaviour();
                 break;
             case enemyType.skeleton:
-                skeletonBehaviour();
+                zombieBehaviour();
+                //skeletonBehaviour();
                 break;
         }
         if (dying)
-        { 
+        {
+            playerDataScript.removeEnemy(gameObject);
+            playerActiveScript.playEnemyDeathSound();
             Destroy(gameObject);
         }
     }
 
-    public bool takeDamage(int damage)
+    public bool takeDamage(int damage,float itimeGiven = 0)
     {
         if (itime <= Time.time)
         {
+            Vector2 direction = -5 * (player.transform.position - transform.position);
+            direction = new Vector2(Mathf.Clamp(direction.x,-3,3), Mathf.Clamp(direction.y, -3, 3));
+            rb.AddForce(direction, ForceMode2D.Impulse);
             myStats.currentHealth -= damage;
+            itime = itimeGiven;
         }
         if (myStats.currentHealth <= 0)
         {
@@ -116,16 +140,22 @@ public class EnemyScript : MonoBehaviour
         if (!positionKnown)
         {
             myDestination = player.transform.position;
+            int loops = 0;
             while (Vector3.Distance(player.transform.position, myDestination) < 5)
             {
-                myDestination = Random.insideUnitCircle * Random.Range(5, maxRange + 1) + player.transform.position.ConvertTo<Vector2>();
+                loops++;
+                myDestination = Random.insideUnitCircle * Random.Range(7, maxRange + 1) + player.transform.position.ConvertTo<Vector2>();
+                if (loops > 1000)
+                {
+                    Debug.LogWarning("its jover");
+                    break;
+                }
             }
         }
     }
     private void zombieBehaviour()
     {
         rayCastSearch(myStats.numberOfRays);
-        Debug.DrawLine(myDestination, myDestination + Vector2.right,Color.blue);
         if (!positionKnown)
         {         
             if (Vector3.Distance(transform.position,myDestination) < 0.5f)
@@ -155,17 +185,54 @@ public class EnemyScript : MonoBehaviour
             }
         }
     }
-    private void skeletonBehaviour()
+    //decided that skeletons will use zombie behaviour instead
+    /*private void skeletonBehaviour()
     {
+        rayCastSearch(myStats.numberOfRays);
         if (!positionKnown)
         {
-            searchForPlayer(myStats.searchRadius);
+            if (Vector3.Distance(transform.position, myDestination) < 0.5f)
+            {
+                searchForPlayer(myStats.searchRadius);
+            }
+            transform.position = Vector2.MoveTowards(transform.position, myDestination, myStats.searchSpeed);
+
+            Vector2 direction = myDestination - transform.position.ConvertTo<Vector2>();
+            direction.Normalize();
+            float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Euler(0, 0, angle);
         }
         else
         {
-            myDestination = Random.onUnitCircle * myStats.range + transform.position.ConvertTo<Vector2>();
+            float distance = Vector2.Distance(myDestination, player.transform.position);
+            if (distance >= 6.5 && distance <= 10)
+            {
+                Debug.Log("1");
+                myDestination = player.transform.position.ConvertTo<Vector2>() + Random.onUnitCircle * 7;
+            }
+            else if (distance >= 6.5)
+            {
+                Debug.Log("2");
+                myDestination = player.transform.position;
+            }
+            else if (distance < 6.5)
+            {
+                Debug.Log("3");
+                myDestination = player.transform.position.ConvertTo<Vector2>() + Random.onUnitCircle * 7;
+            }
+            transform.position = Vector2.MoveTowards(transform.position, myDestination, myStats.runSpeed);
+
+            Vector2 direction = myDestination - transform.position.ConvertTo<Vector2>();
+            direction.Normalize();
+            float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Euler(0, 0, angle);
+
+            if (Time.time - timeLastSeen > myStats.timeToLoseInterest)
+            {
+                positionKnown = false;
+            }
         }
-    }
+    }*/
     private bool rayCastSearch(int numberOfRays)
     {
         float angle = 7.5f;
