@@ -13,6 +13,7 @@ public class ScoreCounterScript : MonoBehaviour
     }
     private void FixedUpdate()
     {
+        //sets text to Score: and 5 x the enemies killed
         textMeshProUGUI.text = "Score: " + playerDataScript.enemiesKilled * 5; 
     }
 }

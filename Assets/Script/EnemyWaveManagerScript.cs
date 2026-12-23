@@ -19,6 +19,7 @@ public class EnemyWaveManagerScript : MonoBehaviour
     }
     private void FixedUpdate()
     { 
+        //if time to spawn an enemy spawns one
         if (Time.time - timeOfLastSpawn >= timeBetweenSpawns && playerData.getEnemys().Count < maxSpawns)
         {
             switch (Random.Range(0, 2))
@@ -39,6 +40,7 @@ public class EnemyWaveManagerScript : MonoBehaviour
                 maxSpawns++;
             }
             timeOfLastSpawn = Time.time;
+            //picks a random point near the player
             Vector3 pos = Random.insideUnitCircle * Random.Range(10, 20) + playerObject.transform.position.ConvertTo<Vector2>();
             Instantiate(enemyObject,pos,quaternion.identity);
         }

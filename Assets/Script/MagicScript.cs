@@ -55,6 +55,7 @@ public class MagicObjectScript : MonoBehaviour
         activePlayer = playerObject.GetComponent<PlayerActiveScript>();
         collidedObjects = new List<GameObject>();
 
+        //sets the data to the most recent spell
         setData(activePlayer.spellMaking);
 
         if (!myData.collisionNeeded)
@@ -68,6 +69,7 @@ public class MagicObjectScript : MonoBehaviour
             triggeredTriggers.Add(false);
         }
 
+        //runs awake effects
         for (int currentEffect = 0; currentEffect < myData.awakeEffects.Count; currentEffect++)
         {
             switch (myData.awakeEffects[currentEffect])
@@ -85,6 +87,7 @@ public class MagicObjectScript : MonoBehaviour
         collider.isTrigger = !myData.colliderIsTrigger;
         spriteRenderer.sprite = myData.idleSprite;
 
+        //recreates collider from sprite
         collider.CreateFromSprite(myData.idleSprite);
         
     }
@@ -92,10 +95,12 @@ public class MagicObjectScript : MonoBehaviour
     {
         if (!dying)
         {
+            //runs collision code on each collision
             for (int currentCollision = 0; currentCollision < collidedObjects.Count; currentCollision++)
             {
-                collisionCode(collidedObjects[currentCollision]);  
+                collisionCode(collidedObjects[currentCollision]);            
             }
+            //runs through each effect
             for (int currentEffect = 0; currentEffect < myData.spellEffects.Count; currentEffect++)
             {
                 switch (myData.spellEffects[currentEffect])
@@ -119,6 +124,7 @@ public class MagicObjectScript : MonoBehaviour
                                     break;
                                 }
                             }
+                            //finds movement vector
                             if (myData.projectileConstantTarget || !projectileTargetSet)
                             {
                                 projectileTargetSet = true;
@@ -126,13 +132,14 @@ public class MagicObjectScript : MonoBehaviour
                                 Vector3 VectorAdded = Vector3.MoveTowards(transform.position, projectileTargetPosition, myData.projectileMoveSpeed);
                                 projectileMovementVector = VectorAdded - transform.position;
                             }
-
+                            //determins if should stop
                             if (!myData.projectileStopAtTarget)
                             {
                                 transform.position += projectileMovementVector;
                             }
                             else if (transform.position.ConvertTo<Vector2>() != projectileTargetPosition)
                             {
+                                //determins if it crossed the target when moving if it did stop and go back
                                 bool xNeg = transform.position.x < projectileTargetPosition.x;
                                 bool yNeg = transform.position.y < projectileTargetPosition.y;
                                 Vector2 newPosOnGrid = transform.position + projectileMovementVector;
@@ -151,6 +158,7 @@ public class MagicObjectScript : MonoBehaviour
                         break;
                     case SpellEffects.beam:
                         {
+                            //rotates and faces mouse
                             if (myData.constantTargetBeam)
                             {
                                 Vector2 direction = findTarget(myData.beamTargetType,myData.beamUsesSetTarget) - transform.position.ConvertTo<Vector2>();
@@ -168,6 +176,7 @@ public class MagicObjectScript : MonoBehaviour
                         }
                         break;
                     case SpellEffects.regen:
+                        //gains health inbetween timer if not single use
                         if ((myData.regenHealConstant && Time.time - timeLastHealed >= myData.regenCooldownTime) || !regenHealed)
                         {
                             regenHealed = true;
@@ -176,15 +185,19 @@ public class MagicObjectScript : MonoBehaviour
                         }
                         break;
                     case SpellEffects.trigger:
+                        //checks if anything was triggered
                         checkTriggers();
+                        //goes through triggers
                         for (int currentTrigger = 0; currentTrigger < myData.triggerEffects.Count; currentTrigger++)
                         {
-                            if (triggerMeetsConditions(currentTrigger)) // make function to check if triggered
+                            //checks if triggered
+                            if (triggerMeetsConditions(currentTrigger))
                             {
                                 switch (myData.triggerEffects[currentTrigger])
                                 {
                                     case TriggerEffects.deleteEnemy:
                                         {
+                                            //finds enemy to delete then deletes
                                             GameObject enemy = findTargetObject(myData.triggerTargettingEnemy[currentTrigger], myData.triggerUsesSetTarget[currentTrigger]);
                                             if (playerInventory.getEnemys().IndexOf(enemy) != -1)
                                             {
@@ -195,18 +208,21 @@ public class MagicObjectScript : MonoBehaviour
                                         break;
                                     case TriggerEffects.revivePlayer:
                                         {
+                                            //revives
                                             activePlayer.revive();
                                         }
                                         break;
                                 }
                                 if (myData.dieOnTrigger[currentTrigger])
                                 {
+                                    //if die on trigger dies
                                     dying = true;
                                 }
                             }
                         }
                         break;
                     case SpellEffects.follow:
+                        //sets pos to target
                         if (!followTargetFound || myData.followTargetContinuous)
                         {
                             followTarget = findTargetObject(myData.followTargettingType, myData.followUsesSetTarget);
@@ -218,7 +234,9 @@ public class MagicObjectScript : MonoBehaviour
             }
             if (!dying)
             {
+                //sets triggers back
                 resetTriggers();
+                //checks for conditions
                 if (myData.keyHold && !Input.GetButton(myData.keyToHold))
                 {
                     dying = true;
@@ -231,6 +249,7 @@ public class MagicObjectScript : MonoBehaviour
                 {
                     dying = true;
                 }
+                //takes out cost
                 if (myData.continuousCost)
                 {
                     if (myData.timeBetweenContinousCost + lastContinuousCostTime <= Time.time)
@@ -252,6 +271,7 @@ public class MagicObjectScript : MonoBehaviour
            Destroy(gameObject);
         }
     }
+    //loops through and checks if the trigger is accepted
     private bool triggerMeetsConditions(int triggerCheck)
     {
         for (int i = 0; i < myData.triggers.Count; i++)
@@ -266,6 +286,7 @@ public class MagicObjectScript : MonoBehaviour
         }
         return false;
     }
+    //finds the target based off the target type
     private Vector2 findTarget(targettingType targetType,bool usesSet)
     {
         Vector2 targ = Vector2.zero;
@@ -285,6 +306,7 @@ public class MagicObjectScript : MonoBehaviour
                 {
                     float lowestDistance = math.INFINITY;
                     int returnIndex = -1;
+                    //loops through and finds closest
                     for (int i = 0; i < gameObjects.Count; i++)
                     {
                         float distance = Vector2.Distance(transform.position, gameObjects[i].transform.position);
@@ -305,6 +327,7 @@ public class MagicObjectScript : MonoBehaviour
                 {
                     float greatestDistance = math.INFINITY;
                     int returnIndex = -1;
+                    //finds furthest
                     for (int i = 0; i < gameObjects.Count; i++)
                     {
                         float distance = Vector2.Distance(transform.position, gameObjects[i].transform.position);
@@ -346,6 +369,7 @@ public class MagicObjectScript : MonoBehaviour
             return Vector2.zero;
         }
     }
+    //same as the last one but returns the object
     private GameObject findTargetObject(targettingType targetType,bool usesSet)
     {
         GameObject targ = null;
@@ -416,7 +440,7 @@ public class MagicObjectScript : MonoBehaviour
         }
         return targ;
     }
-
+    //code to run when collided, just checks for conditions like if an enemy then does damage or the trigger based on that
     private void collisionCode(GameObject hitObject)
     {
         if (!dying)
@@ -457,7 +481,7 @@ public class MagicObjectScript : MonoBehaviour
             }
         }
     }
-
+    //checks when a collision is entered and adds to list
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.gameObject != null && collidedObjects.IndexOf(collision.gameObject) == -1)
@@ -472,6 +496,7 @@ public class MagicObjectScript : MonoBehaviour
             collidedObjects.Add(collision.gameObject);
         }
     }
+    //checks when a collision is exited and removes from list
     private void OnCollisionExit2D(Collision2D collision)
     {
         collidedObjects.Remove(collision.gameObject);
@@ -480,7 +505,7 @@ public class MagicObjectScript : MonoBehaviour
     {
         collidedObjects.Remove(collision.gameObject);
     }
-
+    //loops through all triggers to check if conditions are met
     private void checkTriggers()
     {
         for (int triggerToCheck = 0; triggerToCheck < myData.triggers.Count; triggerToCheck++)
@@ -530,6 +555,7 @@ public class MagicObjectScript : MonoBehaviour
             }
         }
     }
+    //sets all triggers to false
     private void resetTriggers()
     {
         for (int triggerToCheck = 0; triggerToCheck < myData.triggers.Count; triggerToCheck++)

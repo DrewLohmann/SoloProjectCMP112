@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using Unity.VisualScripting;
-using UnityEditor.Tilemaps;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
@@ -36,9 +34,9 @@ public class PlayerActiveScript : MonoBehaviour
     {
         if (!dying)
         {
+            //finds if spell was cast and if it could be cast then casts the spell
             if (Input.GetButtonDown("Fire1") && playerData.getCurrentMana() >= playerData.getSpell(0).manaCost)
             {
-                Debug.Log("can cast");
                 playerData.spendMana(playerData.getSpell(0).manaCost);
                 spellMaking = playerData.getSpell(0);
                 if (spellMaking.keyToHoldIsKeyPressed)
@@ -46,10 +44,6 @@ public class PlayerActiveScript : MonoBehaviour
                     spellMaking.keyToHold = "Fire1";
                 }
                 Instantiate(magicObject, transform.position, Quaternion.identity);
-            }
-            else if (Input.GetButtonDown("Fire1"))
-            {
-                Debug.Log("cant cast");
             }
             if (Input.GetButtonDown("Fire2") && playerData.getCurrentMana() >= playerData.getSpell(1).manaCost)
             {
@@ -84,6 +78,7 @@ public class PlayerActiveScript : MonoBehaviour
         }
         else
         {
+            //when dead reload scene
             Scene scene = SceneManager.GetActiveScene();
             SceneManager.LoadScene(scene.name);
         }
@@ -92,8 +87,11 @@ public class PlayerActiveScript : MonoBehaviour
     {   
         if (!dying)
         {
+            //updates the tiles
             tiles();
+            //runs movement
             movementWASD();
+            //refills mana
             if (playerData.getCurrentMana() < playerData.getMaxMana() && Time.time - lastManaGain >= manaGainCooldown)
             {
                 playerData.addMana(1);
@@ -103,6 +101,7 @@ public class PlayerActiveScript : MonoBehaviour
             {
                 dying = true;
             }
+            //checks if immunities are up
             for (int i = 0; i < immuneFrom.Count; i++)
             {
                 if (immuneFrom[i].timeEnd <= Time.time)
@@ -124,6 +123,7 @@ public class PlayerActiveScript : MonoBehaviour
     }
     private void movementWASD()
     {
+        //speed modifier used for easy access to increasing and decreasing speed
         float speedModifier = 1;
         if (Input.GetButton("sprint"))
         {
@@ -131,7 +131,7 @@ public class PlayerActiveScript : MonoBehaviour
         }
         float moveSpeed = playerData.getMoveSpeed() * speedModifier;
         transform.position += new Vector3 (Input.GetAxis("Horizontal") * moveSpeed, Input.GetAxis("Vertical") * moveSpeed ,0);
-        
+        //faces the mouse
         Vector2 direction = Camera.main.ScreenToWorldPoint(Input.mousePosition) - transform.position;
         direction.Normalize();
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
@@ -139,6 +139,7 @@ public class PlayerActiveScript : MonoBehaviour
     }
     private void tiles()
     {
+        //sets tiles around the player after clearing them allowing for infinite map with no prebuilt stuff
         Vector2 playerPos = transform.position;
         map.ClearAllTiles();   
         playerPos.x += 20;
@@ -150,6 +151,7 @@ public class PlayerActiveScript : MonoBehaviour
     }
     private void OnCollisionStay2D(Collision2D collision)
     {
+        //if not immune and it is an enemy takes damage and becomes immune
         if (playerData.getEnemys().IndexOf(collision.gameObject) != -1 && notImmune(collision.gameObject))
         {
             playerData.takeDamage(collision.gameObject.GetComponent<EnemyScript>().myStats.damage);
@@ -159,6 +161,7 @@ public class PlayerActiveScript : MonoBehaviour
             immuneFrom.Add(immune);
         }
     }
+    //checks if immune
     private bool notImmune(GameObject check)
     {
         for (int i = 0; i < immuneFrom.Count; i++)

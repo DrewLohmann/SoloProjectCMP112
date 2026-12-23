@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using Random = UnityEngine.Random;
 
+//the type of enemy
 public enum enemyType
 { 
     zombie,
@@ -14,6 +15,7 @@ public enum enemyType
 
 public class EnemyScript : MonoBehaviour
 {
+    //the stats of the enemy
     [Serializable] public class enemyStats
     {
         public int currentHealth;
@@ -22,6 +24,7 @@ public class EnemyScript : MonoBehaviour
         public int searchRadius;
         public int numberOfRays;
         public float range;
+        //length of raycast
         public float sightRange;
         public float timeToLoseInterest;
         public float searchSpeed;
@@ -80,6 +83,7 @@ public class EnemyScript : MonoBehaviour
 
     void Start()
     {
+        //initalsies variables and sprites
         player = GameObject.FindGameObjectWithTag("Player");
         playerActiveScript = player.GetComponent<PlayerActiveScript>();
         playerDataScript = player.GetComponent<PlayerDataScript>();
@@ -100,6 +104,7 @@ public class EnemyScript : MonoBehaviour
     }
     private void FixedUpdate()
     {
+        //executes behaviours based on type
         switch(myStats.getMyType())
         {
             case enemyType.zombie:
@@ -112,6 +117,7 @@ public class EnemyScript : MonoBehaviour
         }
         if (dying)
         {
+            //removes from list and plays sound before destruction
             playerDataScript.removeEnemy(gameObject);
             playerActiveScript.playEnemyDeathSound();
             Destroy(gameObject);
@@ -120,8 +126,10 @@ public class EnemyScript : MonoBehaviour
 
     public bool takeDamage(int damage,float itimeGiven = 0)
     {
+        //checks if immune to damage
         if (itime <= Time.time)
         {
+            //takes damage and pushes away from player
             Vector2 direction = -5 * (player.transform.position - transform.position);
             direction = new Vector2(Mathf.Clamp(direction.x,-3,3), Mathf.Clamp(direction.y, -3, 3));
             rb.AddForce(direction, ForceMode2D.Impulse);
@@ -129,7 +137,7 @@ public class EnemyScript : MonoBehaviour
             itime = itimeGiven;
         }
         if (myStats.currentHealth <= 0)
-        {
+        { 
             dying = true;
             return true;
         }
@@ -139,14 +147,17 @@ public class EnemyScript : MonoBehaviour
     {
         if (!positionKnown)
         {
+            //sets destination to a point the loop will have to run from
             myDestination = player.transform.position;
             int loops = 0;
             while (Vector3.Distance(player.transform.position, myDestination) < 5)
             {
                 loops++;
+                //looks for suitable position
                 myDestination = Random.insideUnitCircle * Random.Range(7, maxRange + 1) + player.transform.position.ConvertTo<Vector2>();
                 if (loops > 1000)
                 {
+                    //quits out if runs too long
                     Debug.LogWarning("its jover");
                     break;
                 }
@@ -158,12 +169,14 @@ public class EnemyScript : MonoBehaviour
         rayCastSearch(myStats.numberOfRays);
         if (!positionKnown)
         {         
+            //begins search for player if at target position
             if (Vector3.Distance(transform.position,myDestination) < 0.5f)
             { 
                 searchForPlayer(myStats.searchRadius); 
             }
             transform.position = Vector2.MoveTowards(transform.position, myDestination, myStats.searchSpeed);
 
+            //rotates the sprite to face destination
             Vector2 direction = myDestination - transform.position.ConvertTo<Vector2>();
             direction.Normalize();
             float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
@@ -171,14 +184,17 @@ public class EnemyScript : MonoBehaviour
         }
         else
         {
+            //sets destination to player as it is known
             myDestination = player.transform.position;
             transform.position = Vector2.MoveTowards(transform.position, myDestination, myStats.runSpeed);
             
+            //faces destination
             Vector2 direction = myDestination - transform.position.ConvertTo<Vector2>();
             direction.Normalize();
             float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
             transform.rotation = Quaternion.Euler(0, 0, angle);
             
+            //if not seen in too long lose player
             if (Time.time - timeLastSeen > myStats.timeToLoseInterest)
             {
                 positionKnown = false;     
@@ -235,12 +251,14 @@ public class EnemyScript : MonoBehaviour
     }*/
     private bool rayCastSearch(int numberOfRays)
     {
+        //increment angle of ray
         float angle = 7.5f;
         RaycastHit2D ray;
         if (numberOfRays % 2 != 0)
         {
             numberOfRays++;
         }
+        //loops for each ray to be made checks if it hits the player if it does player is found returns true
         for (int i = -numberOfRays / 2; i < numberOfRays / 2; i++)
         {
             Vector2 direction = rayPoint.right;
@@ -257,6 +275,7 @@ public class EnemyScript : MonoBehaviour
                 }
             }
         }
+        //player not found returns false
         return false;
     }
 }

@@ -13,6 +13,7 @@ public class StatBarScript : MonoBehaviour
     }
     private void FixedUpdate()
     {
+        //finds which bar it is, then sets its scale to the health / max health
         if (isHp)
         {
             transform.localScale = new Vector3 ((playerData.getCurrentHealth().ConvertTo<float>() / playerData.getMaxHealth()) * startingScale.x, startingScale.y,0);

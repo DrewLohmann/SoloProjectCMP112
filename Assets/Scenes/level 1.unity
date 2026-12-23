@@ -2023,8 +2023,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -339, y: 153}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: -254.18, y: 152.38}
+  m_SizeDelta: {x: 81.6, y: 55.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &340144436
 MonoBehaviour:
@@ -2770,8 +2770,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -339, y: 214}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: -254.38, y: 179.2}
+  m_SizeDelta: {x: 81.2, y: 48.61}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1022148296
 MonoBehaviour:
@@ -2988,8 +2988,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 331, y: 219}
-  m_SizeDelta: {x: 200, y: 50}
+  m_AnchoredPosition: {x: 315.6, y: 175.06}
+  m_SizeDelta: {x: 179.59, y: 40.995}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1174020490
 MonoBehaviour:
@@ -3038,8 +3038,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 23.8
+  m_fontSizeBase: 23.8
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -3151,7 +3151,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 800, y: 600}
@@ -3171,8 +3171,8 @@ Canvas:
   m_GameObject: {fileID: 1358865733}
   m_Enabled: 1
   serializedVersion: 3
-  m_RenderMode: 0
-  m_Camera: {fileID: 0}
+  m_RenderMode: 1
+  m_Camera: {fileID: 2032517486}
   m_PlaneDistance: 100
   m_PixelPerfect: 0
   m_ReceivesEvents: 1
@@ -3184,7 +3184,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 232
   m_TargetDisplay: 0
 --- !u!224 &1358865737
 RectTransform:
@@ -3273,6 +3273,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 6274586469942391721, guid: 12a16b92a24a8314c8d07c6c0d34aa8c, type: 3}
   m_PrefabInstance: {fileID: 949362544}
+  m_PrefabAsset: {fileID: 0}
+--- !u!20 &2032517486 stripped
+Camera:
+  m_CorrespondingSourceObject: {fileID: 8309792957823941123, guid: e5a78d46e06d875409005f7a5ac3296d, type: 3}
+  m_PrefabInstance: {fileID: 1491184238}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &2125704227
 GameObject:
